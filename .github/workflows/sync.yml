@@ -2,11 +2,15 @@ name: Upstream Sync
 
 permissions:
   contents: write
+  actions: write # 可选，如果同步失败可尝试添加
 
 on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true # 在全局设置，强制所有 JS Action 使用 Node 24
 
 jobs:
   sync_with_upstream:
@@ -21,19 +25,10 @@ jobs:
       - name: Sync Upstream
         uses: aormsby/Fork-Sync-With-Upstream-action@v3.4.3
         with:
+          # 如果因 workflow 文件变更而失败，请使用 PAT
+          # target_repo_token: ${{ secrets.UPSTREAM_SYNC_TOKEN }} 
           target_repo_token: ${{ secrets.GITHUB_TOKEN }}
           upstream_sync_repo: zauberware/postal-codes-json-xml-csv
           upstream_sync_branch: main
           target_sync_branch: main
           test_mode: false
-        env:
-          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
-      - name: Check for Failure
-        if: failure()
-        run: |
-          echo "[Error] Synchronization failed."
-          echo "This usually happens when the upstream repository modifies workflow files,"
-          echo "which the default GITHUB_TOKEN cannot push."
-          echo "Go to your fork's main page and click 'Sync fork' manually once."
-          exit 1
