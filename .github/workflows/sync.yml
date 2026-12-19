@@ -29,6 +29,6 @@ jobs:
           # target_repo_token: ${{ secrets.UPSTREAM_SYNC_TOKEN }} 
           target_repo_token: ${{ secrets.GITHUB_TOKEN }}
           upstream_sync_repo: zauberware/postal-codes-json-xml-csv
-          upstream_sync_branch: main
-          target_sync_branch: main
+          upstream_sync_branch: master
+          target_sync_branch: master
           test_mode: false
